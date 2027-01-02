@@ -1,9 +1,10 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
-	// "time"
-	// "math"
+	"os"
+	"strings"
 )
 
 type Task struct {
@@ -42,9 +43,37 @@ func listTasks() {
 }
 
 func main() {
-	fmt.Println("Welcome to Go To Do!")
-	add("To buy milk")
-	add("To do homework")
-	add("Go to the gym")
-	listTasks()
+	scanner := bufio.NewScanner(os.Stdin)
+	fmt.Println("Welcome to GoToDo!")
+	fmt.Println("Type 'help' for list of commands")
+	fmt.Print("> ")
+	for scanner.Scan() {
+		text := strings.TrimSpace(scanner.Text())
+		command, argument, _ := strings.Cut(text, " ")
+		switch command {
+		case "help":
+			fmt.Println("add - create new task\nlist - check list of current tasks\nexit - quit the program")
+		case "add":
+			argument = strings.TrimSpace(argument)
+			if argument == "" {
+				fmt.Println("Task cannot be empty")
+				fmt.Print("> ")
+				continue
+
+			}
+			add(argument)
+		case "list":
+			listTasks()
+		case "":
+		case "exit":
+			return
+		default:
+			fmt.Println("Unknown command")
+		}
+		fmt.Print("> ")
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Println("Reading error:", err)
+	}
+
 }
